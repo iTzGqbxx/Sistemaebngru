@@ -326,6 +326,72 @@ def restaurar_inscripcion(id):
     flash('Estudiante restaurado correctamente. Su expediente y documentos se conservaron.', 'success')
     return redirect(url_for('papelera_estudiantes'))
 
+@app.route('/eliminar_permanentemente/<int:id>', methods=['POST'])
+def eliminar_inscripcion_permanentemente(id):
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+    if not puede_gestionar_expedientes():
+        abort(403)
+
+    conn = db_connection.get_connection()
+    try:
+        c = conn.cursor(dictionary=True)
+        c.execute(
+            'SELECT id FROM inscripciones '
+            'WHERE id = %s AND eliminado_en IS NOT NULL FOR UPDATE',
+            (id,)
+        )
+        if not c.fetchone():
+            flash('El registro no está en la papelera o ya fue eliminado.', 'error')
+            return redirect(url_for('papelera_estudiantes'))
+
+        c.execute(
+            'SELECT nombre_archivo FROM archivos_inscripcion WHERE inscripcion_id = %s',
+            (id,)
+        )
+        nombres_archivos = [archivo['nombre_archivo'] for archivo in c.fetchall()]
+        if any(not nombre or Path(nombre).name != nombre for nombre in nombres_archivos):
+            app.logger.error('Nombre de archivo adjunto no válido en el expediente %s.', id)
+            flash('No se pudo eliminar el registro porque contiene un nombre de archivo no válido.', 'error')
+            return redirect(url_for('papelera_estudiantes'))
+
+        c.execute('DELETE FROM archivos_inscripcion WHERE inscripcion_id = %s', (id,))
+        c.execute(
+            'DELETE FROM inscripciones WHERE id = %s AND eliminado_en IS NOT NULL',
+            (id,)
+        )
+        if c.rowcount == 0:
+            conn.rollback()
+            flash('El registro ya no está en la papelera.', 'error')
+            return redirect(url_for('papelera_estudiantes'))
+        conn.commit()
+    except Error:
+        conn.rollback()
+        app.logger.exception('No se pudo eliminar permanentemente la inscripción %s.', id)
+        flash('No se pudo eliminar permanentemente el registro. Inténtelo nuevamente.', 'error')
+        return redirect(url_for('papelera_estudiantes'))
+    finally:
+        if conn.is_connected():
+            conn.close()
+
+    archivos_no_eliminados = 0
+    for nombre in nombres_archivos:
+        try:
+            (UPLOAD_FOLDER / nombre).unlink(missing_ok=True)
+        except OSError:
+            archivos_no_eliminados += 1
+            app.logger.exception('No se pudo eliminar el archivo adjunto %s.', nombre)
+
+    if archivos_no_eliminados:
+        flash(
+            'El registro fue eliminado, pero no se pudieron borrar '
+            f'{archivos_no_eliminados} archivo(s) adjunto(s) del almacenamiento.',
+            'error'
+        )
+    else:
+        flash('Registro y documentos eliminados permanentemente.', 'success')
+    return redirect(url_for('papelera_estudiantes'))
+
 @app.route('/eliminar_estudiante')
 def seleccionar_estudiante_eliminar():
     if 'usuario' not in session:

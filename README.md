@@ -14,7 +14,7 @@ red local.
 
 ## Requisitos
 
-- Windows 10 u 11
+- Windows
 - Python 3.14.8 (versión verificada; otras versiones aún no están certificadas)
 - Las dependencias de `requirements.txt`
 - XAMPP (servicio MySQL)
@@ -151,7 +151,9 @@ una copia de seguridad completa también debe incluir esa carpeta.
 La aplicación envía las inscripciones a la papelera mediante una actualización
 de `eliminado_en`; esto no elimina los metadatos ni los archivos adjuntos. La
 clave foránea sí especifica `ON DELETE CASCADE` para un borrado físico de la
-inscripción.
+inscripción. Desde la papelera, el personal autorizado puede eliminar
+permanentemente un registro y sus adjuntos; la aplicación solicita dos
+confirmaciones antes de esa acción.
 
 ### `usuarios`
 
