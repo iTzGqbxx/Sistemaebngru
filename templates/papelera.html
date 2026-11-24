@@ -24,7 +24,7 @@
 
     <main class="seleccion-eliminar">
         <h2>Papelera de estudiantes</h2>
-        <p class="aviso-papelera">Los expedientes y documentos de esta lista se conservan. Puedes restaurar un estudiante para que vuelva a aparecer entre los registros activos.</p>
+        <p class="aviso-papelera">Puedes restaurar un estudiante para que vuelva a los registros activos o eliminar su registro y documentos permanentemente. La eliminación permanente no se puede deshacer.</p>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
@@ -45,11 +45,18 @@
                                     {{ estudiante.nombre }} {{ estudiante.apellido }}
                                     <small class="fecha-papelera">En papelera desde {{ estudiante.eliminado_en.strftime('%d/%m/%Y %H:%M') if estudiante.eliminado_en else 'fecha no disponible' }}</small>
                                 </span>
-                                <form action="{{ url_for('restaurar_inscripcion', id=estudiante.id) }}" method="POST"
-                                      onsubmit="return confirm('¿Restaurar el expediente de este estudiante a los registros activos?');">
-                                    {% include '_campo_csrf.html' %}
-                                    <button type="submit" class="btn-restaurar-estudiante">Restaurar</button>
-                                </form>
+                                <div class="acciones-papelera">
+                                    <form action="{{ url_for('eliminar_inscripcion_permanentemente', id=estudiante.id) }}" method="POST"
+                                          onsubmit="return confirm('Primera confirmación: se eliminarán permanentemente el registro y sus documentos.') && confirm('Segunda confirmación: esta acción no se puede deshacer. ¿Deseas continuar?');">
+                                        {% include '_campo_csrf.html' %}
+                                        <button type="submit" class="btn-eliminar-estudiante">Eliminar registro</button>
+                                    </form>
+                                    <form action="{{ url_for('restaurar_inscripcion', id=estudiante.id) }}" method="POST"
+                                          onsubmit="return confirm('¿Restaurar el expediente de este estudiante a los registros activos?');">
+                                        {% include '_campo_csrf.html' %}
+                                        <button type="submit" class="btn-restaurar-estudiante">Restaurar</button>
+                                    </form>
+                                </div>
                             </div>
                         {% endfor %}
                     </div>
