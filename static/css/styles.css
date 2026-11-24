@@ -1017,7 +1017,14 @@ button.btn-logout {
     font-weight: 600;
 }
 
-.fila-eliminar-estudiante form {
+.acciones-papelera {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+.acciones-papelera form {
     margin: 0;
 }
 
@@ -1087,6 +1094,16 @@ button.btn-logout {
 }
 
 @media (max-width: 650px) {
+    .fila-eliminar-estudiante {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .acciones-papelera {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
     body:not(.cuerpo-dashboard) > header h1 {
         position: absolute;
         top: 58px;
