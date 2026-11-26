@@ -278,6 +278,18 @@ def dashboard():
         base_datos_disponible=base_datos_disponible
     )
 
+@app.route('/manual/instalacion')
+def manual_instalacion():
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+    return render_template('manual_instalacion.html')
+
+@app.route('/manual/usuario')
+def manual_usuario():
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+    return render_template('manual_usuario.html')
+
 @app.route('/papelera')
 def papelera_estudiantes():
     if 'usuario' not in session:

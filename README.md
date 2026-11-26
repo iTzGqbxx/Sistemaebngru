@@ -11,6 +11,7 @@ red local.
 - Impresión de las filas visibles después de aplicar filtros.
 - Exportación a Excel de todos los registros del grado, aunque haya filtros
   activos en la página.
+- Manuales de instalación y de uso disponibles desde el menú lateral.
 
 ## Requisitos
 
