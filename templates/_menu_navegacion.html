@@ -14,6 +14,10 @@
            class="enlace-nav{% if request.endpoint == 'inscripcion' %} activo{% endif %}">Inscripciones</a>
         <a href="{{ url_for('ver_datos') }}"
            class="enlace-nav{% if request.endpoint in ['ver_datos', 'ficha_estudiante', 'editar_inscripcion', 'editar_archivos_inscripcion'] %} activo{% endif %}">Ver registros</a>
+        <a href="{{ url_for('manual_instalacion') }}"
+           class="enlace-nav{% if request.endpoint == 'manual_instalacion' %} activo{% endif %}">Manual de instalación</a>
+        <a href="{{ url_for('manual_usuario') }}"
+           class="enlace-nav{% if request.endpoint == 'manual_usuario' %} activo{% endif %}">Manual de usuario</a>
     </nav>
 </aside>
 

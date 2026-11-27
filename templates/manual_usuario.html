@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Escolar - Manual de usuario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="cuerpo-dashboard">
+    {% include '_menu_navegacion.html' %}
+
+    <header class="encabezado-sistema">
+        <div class="info-colegio">
+            <div class="texto-colegio">
+                <h1>E.B.N. General Rafael Urdaneta</h1>
+                {% if session['rol'] == 'desarrollador' %}
+                <p>Bienvenido(a), Desarrollador ({{ session['usuario'] }})</p>
+                {% elif session['rol'] == 'directora' %}
+                <p>Bienvenido(a), Directora ({{ session['usuario'] }})</p>
+                {% elif session['rol'] in ['administracion', 'administrador', 'administracionGRU'] %}
+                <p>Bienvenido(a), Administrador ({{ session['usuario'] }})</p>
+                {% else %}
+                <p>Bienvenido(a), {{ session['usuario'] }}</p>
+                {% endif %}
+            </div>
+        </div>
+        <form class="usuario-logout" action="{{ url_for('logout') }}" method="POST">
+            {% include '_avatar_usuario.html' %}
+            {% include '_campo_csrf.html' %}
+            <button type="submit" class="btn-logout">Cerrar sesión</button>
+            {% include '_boton_refrescar.html' %}
+        </form>
+    </header>
+
+    <div class="interfaz-contenedor">
+        <main class="espacio-trabajo expandido" id="contenidoPrincipal">
+            <h2 class="titulo-seccion">MANUAL DE USUARIO</h2>
+            <article class="manual-contenido">
+                <ol>
+                    <li>En el escritorio de la computadora anfitriona, abre el acceso directo <strong>1. XAMPP Control Panel</strong>.</li>
+                    <li>En el panel de XAMPP, pulsa <strong>Start</strong> en las dos primeras filas: <strong>Apache</strong> y <strong>MySQL</strong>. Espera a que ambos servicios indiquen que están activos.
+                        <figure class="manual-imagen">
+                            <img src="{{ url_for('static', filename='images/manual-xampp-panel.png') }}"
+                                 alt="Panel de XAMPP con los botones Start de Apache y MySQL resaltados">
+                            <figcaption>Inicia Apache y MySQL desde el panel de XAMPP.</figcaption>
+                        </figure>
+                    </li>
+                    <li>Abre el acceso directo <strong>2</strong> para iniciar la aplicación. Espera unos segundos hasta que la ventana muestre que la conexión con MySQL se estableció correctamente y que el servidor WSGI está listo en el puerto 5000.
+                        <figure class="manual-imagen">
+                            <img src="{{ url_for('static', filename='images/manual-servidor-listo.png') }}"
+                                 alt="Mensajes que confirman la conexión con MySQL y el inicio del servidor WSGI en el puerto 5000">
+                            <figcaption>Deja abierta esta ventana mientras se utilice el sistema.</figcaption>
+                        </figure>
+                    </li>
+                    <li>Abre el acceso directo <strong>3</strong> para entrar al sistema. Ya puedes iniciar sesión y trabajar. No cierres la ventana del paso anterior: al cerrarla se detiene el servidor.</li>
+                </ol>
+
+                <p class="manual-nota"><strong>Si el acceso directo 3 no abre el sistema:</strong> en la computadora anfitriona, abre <code>http://127.0.0.1:5000</code> en el navegador. Desde otra computadora conectada a la misma red, usa la dirección IP local del anfitrión seguida de <code>:5000</code>.</p>
+            </article>
+        </main>
+    </div>
+</body>
+</html>
